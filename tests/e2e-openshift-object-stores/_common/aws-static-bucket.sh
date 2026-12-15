@@ -30,7 +30,7 @@ EOF
 fi
 
 export AWS_PAGER=""
-AWS_REGION="us-east-2"
+export AWS_REGION="us-east-2"
 CLUSTER_ID=$(oc get clusterversion version -o jsonpath='{.spec.clusterID}') || { echo "Failed to get cluster ID"; exit 1; }
 AWS_NAME_PREFIX="tempo-operator-e2e-${NAMESPACE}-${CLUSTER_ID:0:8}"
 BUCKET_NAME="${AWS_NAME_PREFIX}"
@@ -42,7 +42,7 @@ echo
 setup() {
     cleanup
 
-    aws s3api create-bucket --bucket "$BUCKET_NAME" --region "$AWS_REGION" --create-bucket-configuration LocationConstraint="$AWS_REGION" \
+    aws s3api create-bucket --bucket "$BUCKET_NAME" --create-bucket-configuration LocationConstraint="$AWS_REGION" \
         || { echo "Failed to create bucket"; exit 1; }
     echo "Bucket $BUCKET_NAME created successfully"
 
@@ -55,18 +55,18 @@ setup() {
 }
 
 cleanup() {
-    if aws s3api head-bucket --bucket "$BUCKET_NAME" --region "$AWS_REGION" 2>/dev/null; then
-        aws s3 rb "s3://$BUCKET_NAME" --region "$AWS_REGION" --force || { echo "Failed to remove bucket"; exit 1; }
-        aws s3api wait bucket-not-exists --bucket "$BUCKET_NAME" --region "$AWS_REGION"
+    if aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null; then
+        aws s3 rb "s3://$BUCKET_NAME" --force || { echo "Failed to remove bucket"; exit 1; }
+        aws s3api wait bucket-not-exists --bucket "$BUCKET_NAME"
         echo "Bucket $BUCKET_NAME removed successfully"
     fi
 }
 
 case "${1:-}" in
-create) setup ;;
-delete) cleanup ;;
+setup) setup ;;
+cleanup) cleanup ;;
 *)
-    echo "Usage: $0 <create|delete>"
+    echo "Usage: $0 <setup|cleanup>"
     exit 1
     ;;
 esac

@@ -40,6 +40,7 @@ Note: The e2e tests require [opentelemetry-operator](https://github.com/open-tel
 ```bash
 crc config set enable-cluster-monitoring true
 crc start
+oc login -u kubeadmin https://api.crc.testing:6443
 hack/deploy-otel-operator.sh
 hack/deploy-tempo-operator.sh
 make e2e e2e-openshift
