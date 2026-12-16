@@ -3,6 +3,7 @@ kind: Test
 metadata:
   name: ibm-static-monolithic
 spec:
+  namespace: chainsaw-ibm-static-monolithic
   concurrent: false
   steps:
   - name: step-00

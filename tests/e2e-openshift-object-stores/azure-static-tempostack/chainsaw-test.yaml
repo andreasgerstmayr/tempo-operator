@@ -3,6 +3,7 @@ kind: Test
 metadata:
   name: azure-static-tempostack
 spec:
+  namespace: chainsaw-azure-static-tempostack
   steps:
   - name: step-00
     try:

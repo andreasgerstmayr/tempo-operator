@@ -6,7 +6,7 @@ metadata:
     type: gcp-wif
 spec:
   description: Test TempoStack support for GCP WIF using STS.
-  namespace: chainsaw-gcpwif-tempo
+  namespace: chainsaw-gcp-wif-tempostack
   steps:
   - name: Create GCP WIF bucket
     try:

@@ -48,7 +48,7 @@ AZURE_STORAGE_ACCOUNT_KEY=$(az storage account keys list --account-name $AZURE_S
 # Create Azure Managed Identity
 echo "Creating Azure Managed Identiy"
 
-TEMPO_NAMESPACE="chainsaw-azurewif-tempo"
+TEMPO_NAMESPACE="$NAMESPACE"
 TEMPO_NAME="simplest"
 OCP_CLUSTER_NAME=$(oc get infrastructure cluster -o json | jq -r .status.infrastructureName)
 OCP_RESOURCE_GROUP_NAME=$(oc get infrastructure cluster -o json | jq -r .status.platformStatus.azure.resourceGroupName)
@@ -74,7 +74,7 @@ else
       --subscription "$SUBSCRIPTION_ID" | jq
 fi
 
-FEDERATED_CRED_NAME="chainsaw-azurewif-tempo"
+FEDERATED_CRED_NAME="$TEMPO_NAMESPACE"
 echo "Creating federated credentials for subject '$TEMPO_SA_SUBJECT' in managed identity '$IDENTITY_NAME' in resource group '$OCP_OIDC_RESOURCE_GROUP_NAME'..."
 if az identity federated-credential show --name "$FEDERATED_CRED_NAME" --identity-name "$IDENTITY_NAME" --resource-group "$OCP_OIDC_RESOURCE_GROUP_NAME" &>/dev/null; then
     echo "Federated credential '$FEDERATED_CRED_NAME' already exists, reusing it."
@@ -89,7 +89,7 @@ else
       --audiences "$AUDIENCE" | jq
 fi
 
-FEDERATED_CRED_QF_NAME="chainsaw-azurewif-tempo-query-frontend"
+FEDERATED_CRED_QF_NAME="$TEMPO_NAMESPACE-query-frontend"
 echo "Creating federated credentials for subject '$TEMPO_SA_QUERY_FRONTEND_SUBJECT' in managed identity '$IDENTITY_NAME' in resource group '$OCP_OIDC_RESOURCE_GROUP_NAME'..."
 if az identity federated-credential show --name "$FEDERATED_CRED_QF_NAME" --identity-name "$IDENTITY_NAME" --resource-group "$OCP_OIDC_RESOURCE_GROUP_NAME" &>/dev/null; then
     echo "Federated credential '$FEDERATED_CRED_QF_NAME' already exists, reusing it."

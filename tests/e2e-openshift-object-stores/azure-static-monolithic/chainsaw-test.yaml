@@ -3,6 +3,7 @@ kind: Test
 metadata:
   name: azure-static-monolithic
 spec:
+  namespace: chainsaw-azure-static-monolithic
   steps:
   - name: step-00
     try:
