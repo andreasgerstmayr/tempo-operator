@@ -15,7 +15,7 @@
 # Settings (not configurable):
 #   AWS region   us-east-2 (same as the e2e tests)
 #   OIDC bucket  openshift-crc-sts-<first 8 chars of cluster ID>-oidc (and the matching IAM OIDC provider)
-#   Work dir     ./.cco-setup (ccoctl binary and its output)
+#   Work dir     a temporary directory (ccoctl binary and its output), deleted on exit
 #
 # WARNING: unsupported workarounds, only for throwaway CRC instances. Enabling the CloudCredential
 # capability cannot be undone; use `crc delete && crc start` to get a clean cluster.
@@ -30,13 +30,23 @@ AWS_NAME_PREFIX="openshift-crc-sts-${CLUSTER_ID:0:8}"
 OIDC_NAME="${AWS_NAME_PREFIX}"
 OIDC_BUCKET="${OIDC_NAME}-oidc"
 OIDC_URL="https://${OIDC_BUCKET}.s3.${AWS_REGION}.amazonaws.com"
-WORKDIR="$PWD/.cco-setup"
-CCOCTL="$WORKDIR/ccoctl"
+# Set by make_workdir.
+WORKDIR=""
+CCOCTL=""
 CCO_NS=openshift-cloud-credential-operator
 
 log() { echo -e "\n==> $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 usage() { sed -n '/^set -euo/q; 2,$s/^# \{0,1\}//p' "$0"; exit 1; }
+
+# Nothing in the work dir is needed after the script exits: ccoctl is copied out of the CCO pod
+# again on every run, and the key and ccoctl output are regenerated.
+make_workdir() {
+  WORKDIR=$(mktemp -d -t cco-setup.XXXXXX)
+  CCOCTL="$WORKDIR/ccoctl"
+  trap remove_workdir EXIT
+}
+remove_workdir() { rm -rf "$WORKDIR"; }
 
 check_prereqs() {
   local cmd server
@@ -48,7 +58,6 @@ check_prereqs() {
   [ "$(oc auth can-i '*' '*' --all-namespaces)" = "yes" ] || die "oc user is not cluster-admin"
   aws sts get-caller-identity >/dev/null || die "aws CLI is not logged in"
   [ "${#OIDC_BUCKET}" -le 63 ] || die "S3 bucket name $OIDC_BUCKET is longer than 63 characters"
-  mkdir -p "$WORKDIR"
 }
 
 confirm() {
@@ -99,10 +108,6 @@ step1_enable_cco() {
 
 step2_get_ccoctl() {
   log "Step 2: get ccoctl"
-  if [ -x "$CCOCTL" ]; then
-    echo "using $CCOCTL"
-    return
-  fi
   # ccoctl ships in the operator image, so copy it out of the running CCO pod.
   local pod
   pod=$(oc get pod -n "$CCO_NS" -l app=cloud-credential-operator -o jsonpath='{.items[0].metadata.name}')
@@ -203,7 +208,8 @@ step6_start_cco_with_aws_actuator() {
     done
     oc patch mcp master --type merge -p '{"spec":{"paused":false}}'
   }
-  trap restore_platform EXIT
+  # This replaces the trap set by make_workdir, so remove the work dir here as well.
+  trap 'restore_platform; remove_workdir' EXIT
 
   oc patch infrastructure cluster --subresource=status --type merge \
     -p "{\"status\":{\"platformStatus\":{\"type\":\"AWS\",\"aws\":{\"region\":\"$AWS_REGION\"}}}}"
@@ -215,7 +221,7 @@ step6_start_cco_with_aws_actuator() {
   done
   echo "CCO: ${actuator:-no actuator logged after 3 minutes}"
 
-  trap - EXIT
+  trap remove_workdir EXIT
   restore_platform
   [ "$actuator" = "initializing AWS actuator" ] || die "CCO did not start the AWS actuator"
 }
@@ -259,7 +265,7 @@ EOF
 
 cleanup() {
   log "Delete the OIDC bucket and IAM provider"
-  [ -x "$CCOCTL" ] || step2_get_ccoctl
+  step2_get_ccoctl
   echo "deleting S3 bucket (with its contents) and IAM OIDC provider ${OIDC_BUCKET}"
   "$CCOCTL" aws delete --name "$OIDC_NAME" --region "$AWS_REGION"
   echo "The CRC cluster itself cannot be fully reverted; use 'crc delete && crc start' for a clean cluster."
@@ -273,6 +279,7 @@ esac
 case "$1" in
   setup)
     confirm
+    make_workdir
     step1_enable_cco
     step2_get_ccoctl
     step3_create_identity_provider
@@ -284,5 +291,8 @@ case "$1" in
     echo "To delete the AWS resources (S3 bucket and IAM OIDC provider $OIDC_BUCKET), run: $0 cleanup"
     ;;
   smoke-test) step7_smoke_test ;;
-  cleanup) cleanup ;;
+  cleanup)
+    make_workdir
+    cleanup
+    ;;
 esac
