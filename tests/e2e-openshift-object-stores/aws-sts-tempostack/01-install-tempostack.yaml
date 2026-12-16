@@ -2,7 +2,6 @@ apiVersion: tempo.grafana.com/v1alpha1
 kind: TempoStack
 metadata:
   name: tmstack
-  namespace: chainsaw-awssts-tempo
 spec:
   storage:
     secret:

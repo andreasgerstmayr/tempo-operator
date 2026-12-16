@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: tempo-tmonocco
-  namespace: chainsaw-awscco-mono
 status:
   availableReplicas: 1
   currentReplicas: 1
@@ -14,7 +13,6 @@ apiVersion: v1
 kind: Service
 metadata:
   name: tempo-tmonocco
-  namespace: chainsaw-awscco-mono
 spec:
   ports:
   - name: http
@@ -40,7 +38,6 @@ apiVersion: v1
 kind: Service
 metadata:
   name: tempo-tmonocco-jaegerui
-  namespace: chainsaw-awscco-mono
 spec:
   ports:
   - name: jaeger-grpc
@@ -70,7 +67,6 @@ apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
   name: tempo-tmonocco-jaegerui
-  namespace: chainsaw-awscco-mono
 spec:
   port:
     targetPort: oauth-proxy
@@ -85,14 +81,12 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: tempo-tmonocco
-  namespace: chainsaw-awscco-mono
 
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: tempo-tmonocco-0
-  namespace: chainsaw-awscco-mono
 status:
   containerStatuses:
   - name: jaeger-query
@@ -114,7 +108,6 @@ apiVersion: cloudcredential.openshift.io/v1
 kind: CredentialsRequest
 metadata:
   name: tmonocco
-  namespace: chainsaw-awscco-mono
 spec:
   cloudTokenPath: /var/run/secrets/storage/serviceaccount/token
   providerSpec:
@@ -136,7 +129,7 @@ spec:
       (starts_with(resource, 'arn:aws:s3:::tempo-operator-e2e-') && !ends_with(resource, '/*')): true
   secretRef:
     name: tmonocco-managed-credentials
-    namespace: chainsaw-awscco-mono
+    namespace: ($namespace)
   serviceAccountNames:
   - ""
 status:
@@ -148,6 +141,5 @@ apiVersion: tempo.grafana.com/v1alpha1
 kind: TempoMonolithic
 metadata:
   name: tmonocco
-  namespace: chainsaw-awscco-mono
 status:
   (conditions[?type=='Ready'] | [0].status): "True"

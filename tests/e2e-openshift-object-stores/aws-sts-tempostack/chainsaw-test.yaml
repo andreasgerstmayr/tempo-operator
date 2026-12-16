@@ -6,7 +6,7 @@ metadata:
     type: aws-sts
 spec:
   description: Test TempoStack support for AWS S3 using STS. This test is meant to be run from OpenShift CI as it depends on the credentials from CI.
-  namespace: chainsaw-awssts-tempo
+  namespace: chainsaw-aws-sts-tempostack
   steps:
   - name: Create AWS S3 bucket, IAM policy and role required for STS
     try:
