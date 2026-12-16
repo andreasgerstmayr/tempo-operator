@@ -1,7 +1,7 @@
 apiVersion: chainsaw.kyverno.io/v1alpha1
 kind: Test
 metadata:
-  name: monolithic-ibm
+  name: ibm-static-monolithic
 spec:
   concurrent: false
   steps:
