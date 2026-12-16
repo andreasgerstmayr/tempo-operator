@@ -1,7 +1,7 @@
 apiVersion: tempo.grafana.com/v1alpha1
 kind: TempoStack
 metadata:
-  name: gcpwiftm
+  name: simplest
   namespace: chainsaw-gcpwif-tempo
 status:
   (conditions[?type=='Ready'] | [0].status): "True"
@@ -10,7 +10,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-gcpwiftm-query-frontend
+  name: tempo-simplest-query-frontend
   namespace: chainsaw-gcpwif-tempo
 status:
   availableReplicas: 1
@@ -21,7 +21,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-gcpwiftm-distributor
+  name: tempo-simplest-distributor
   namespace: chainsaw-gcpwif-tempo
 status:
   availableReplicas: 1
@@ -32,7 +32,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-gcpwiftm-querier
+  name: tempo-simplest-querier
   namespace: chainsaw-gcpwif-tempo
 status:
   availableReplicas: 1
@@ -43,7 +43,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-gcpwiftm-compactor
+  name: tempo-simplest-compactor
   namespace: chainsaw-gcpwif-tempo
 status:
   availableReplicas: 1
@@ -54,7 +54,7 @@ status:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: tempo-gcpwiftm-ingester
+  name: tempo-simplest-ingester
   namespace: chainsaw-gcpwif-tempo
 status:
   readyReplicas: 1
@@ -63,7 +63,7 @@ status:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-compactor
+  name: tempo-simplest-compactor
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -77,7 +77,7 @@ spec:
     targetPort: http
   selector:
     app.kubernetes.io/component: compactor
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -85,7 +85,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-distributor
+  name: tempo-simplest-distributor
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -123,7 +123,7 @@ spec:
     targetPort: http-zipkin
   selector:
     app.kubernetes.io/component: distributor
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -131,7 +131,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-gossip-ring
+  name: tempo-simplest-gossip-ring
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -140,7 +140,7 @@ spec:
     protocol: TCP
     targetPort: http-memberlist
   selector:
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
     tempo-gossip-member: "true"
@@ -149,7 +149,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-ingester
+  name: tempo-simplest-ingester
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -163,7 +163,7 @@ spec:
     targetPort: grpc
   selector:
     app.kubernetes.io/component: ingester
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -171,7 +171,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-querier
+  name: tempo-simplest-querier
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -189,7 +189,7 @@ spec:
     targetPort: grpc
   selector:
     app.kubernetes.io/component: querier
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -197,7 +197,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-query-frontend
+  name: tempo-simplest-query-frontend
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -227,7 +227,7 @@ spec:
     targetPort: oauth-proxy
   selector:
     app.kubernetes.io/component: query-frontend
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -235,7 +235,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-gcpwiftm-query-frontend-discovery
+  name: tempo-simplest-query-frontend-discovery
   namespace: chainsaw-gcpwif-tempo
 spec:
   ports:
@@ -265,7 +265,7 @@ spec:
     targetPort: jaeger-metrics
   selector:
     app.kubernetes.io/component: query-frontend
-    app.kubernetes.io/instance: gcpwiftm
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -273,7 +273,7 @@ spec:
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: tempo-gcpwiftm-query-frontend
+  name: tempo-simplest-query-frontend
   namespace: chainsaw-gcpwif-tempo
 spec:
   port:
@@ -282,18 +282,18 @@ spec:
     termination: reencrypt
   to:
     kind: Service
-    name: tempo-gcpwiftm-query-frontend
+    name: tempo-simplest-query-frontend
 
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: tempo-gcpwiftm
+  name: tempo-simplest
   namespace: chainsaw-gcpwif-tempo
 
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: tempo-gcpwiftm-query-frontend
+  name: tempo-simplest-query-frontend
   namespace: chainsaw-gcpwif-tempo

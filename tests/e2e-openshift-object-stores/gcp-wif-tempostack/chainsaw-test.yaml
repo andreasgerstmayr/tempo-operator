@@ -12,7 +12,7 @@ spec:
     try:
     - script:
         timeout: 2m
-        content: ./gcp-wif-create.sh gcpwiftm
+        content: ./gcp-wif-create.sh simplest
     - assert:
         file: 00-gcp-wif-create-assert.yaml
     cleanup:

@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: tempo-tmonocco
+  name: tempo-simplest
 status:
   availableReplicas: 1
   currentReplicas: 1
@@ -12,7 +12,7 @@ status:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmonocco
+  name: tempo-simplest
 spec:
   ports:
   - name: http
@@ -29,7 +29,7 @@ spec:
     targetPort: otlp-http
   selector:
     app.kubernetes.io/component: tempo
-    app.kubernetes.io/instance: tmonocco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo-monolithic
 
@@ -37,7 +37,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmonocco-jaegerui
+  name: tempo-simplest-jaegerui
 spec:
   ports:
   - name: jaeger-grpc
@@ -58,7 +58,7 @@ spec:
     targetPort: oauth-proxy
   selector:
     app.kubernetes.io/component: tempo
-    app.kubernetes.io/instance: tmonocco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo-monolithic
 
@@ -66,7 +66,7 @@ spec:
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: tempo-tmonocco-jaegerui
+  name: tempo-simplest-jaegerui
 spec:
   port:
     targetPort: oauth-proxy
@@ -74,19 +74,19 @@ spec:
     termination: reencrypt
   to:
     kind: Service
-    name: tempo-tmonocco-jaegerui
+    name: tempo-simplest-jaegerui
 
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: tempo-tmonocco
+  name: tempo-simplest
 
 ---
 apiVersion: v1
 kind: Pod
 metadata:
-  name: tempo-tmonocco-0
+  name: tempo-simplest-0
 status:
   containerStatuses:
   - name: jaeger-query
@@ -107,7 +107,7 @@ status:
 apiVersion: cloudcredential.openshift.io/v1
 kind: CredentialsRequest
 metadata:
-  name: tmonocco
+  name: simplest
 spec:
   cloudTokenPath: /var/run/secrets/storage/serviceaccount/token
   providerSpec:
@@ -128,7 +128,7 @@ spec:
       effect: Allow
       (starts_with(resource, 'arn:aws:s3:::tempo-operator-e2e-') && !ends_with(resource, '/*')): true
   secretRef:
-    name: tmonocco-managed-credentials
+    name: simplest-managed-credentials
     namespace: ($namespace)
   serviceAccountNames:
   - ""
@@ -140,6 +140,6 @@ status:
 apiVersion: tempo.grafana.com/v1alpha1
 kind: TempoMonolithic
 metadata:
-  name: tmonocco
+  name: simplest
 status:
   (conditions[?type=='Ready'] | [0].status): "True"

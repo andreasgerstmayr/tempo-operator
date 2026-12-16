@@ -1,7 +1,7 @@
 apiVersion: tempo.grafana.com/v1alpha1
 kind: TempoStack
 metadata:
-  name: tmcco
+  name: simplest
 status:
   (conditions[?type=='Ready'] | [0].status): "True"
 
@@ -9,7 +9,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-tmcco-query-frontend
+  name: tempo-simplest-query-frontend
 status:
   availableReplicas: 1
   readyReplicas: 1
@@ -19,7 +19,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-tmcco-distributor
+  name: tempo-simplest-distributor
 status:
   availableReplicas: 1
   readyReplicas: 1
@@ -29,7 +29,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-tmcco-querier
+  name: tempo-simplest-querier
 status:
   availableReplicas: 1
   readyReplicas: 1
@@ -39,7 +39,7 @@ status:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tempo-tmcco-compactor
+  name: tempo-simplest-compactor
 status:
   availableReplicas: 1
   readyReplicas: 1
@@ -49,7 +49,7 @@ status:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: tempo-tmcco-ingester
+  name: tempo-simplest-ingester
 status:
   readyReplicas: 1
 
@@ -57,7 +57,7 @@ status:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-compactor
+  name: tempo-simplest-compactor
 spec:
   ports:
   - name: http-memberlist
@@ -70,7 +70,7 @@ spec:
     targetPort: http
   selector:
     app.kubernetes.io/component: compactor
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -78,7 +78,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-distributor
+  name: tempo-simplest-distributor
 spec:
   ports:
   - name: otlp-http
@@ -115,7 +115,7 @@ spec:
     targetPort: http-zipkin
   selector:
     app.kubernetes.io/component: distributor
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -123,7 +123,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-gossip-ring
+  name: tempo-simplest-gossip-ring
 spec:
   ports:
   - name: http-memberlist
@@ -131,7 +131,7 @@ spec:
     protocol: TCP
     targetPort: http-memberlist
   selector:
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
     tempo-gossip-member: "true"
@@ -140,7 +140,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-ingester
+  name: tempo-simplest-ingester
 spec:
   ports:
   - name: http
@@ -153,7 +153,7 @@ spec:
     targetPort: grpc
   selector:
     app.kubernetes.io/component: ingester
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -161,7 +161,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-querier
+  name: tempo-simplest-querier
 spec:
   ports:
   - name: http-memberlist
@@ -178,7 +178,7 @@ spec:
     targetPort: grpc
   selector:
     app.kubernetes.io/component: querier
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -186,7 +186,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-query-frontend
+  name: tempo-simplest-query-frontend
 spec:
   ports:
   - name: http
@@ -215,7 +215,7 @@ spec:
     targetPort: oauth-proxy
   selector:
     app.kubernetes.io/component: query-frontend
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -223,7 +223,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: tempo-tmcco-query-frontend-discovery
+  name: tempo-simplest-query-frontend-discovery
 spec:
   ports:
   - name: http
@@ -252,7 +252,7 @@ spec:
     targetPort: jaeger-metrics
   selector:
     app.kubernetes.io/component: query-frontend
-    app.kubernetes.io/instance: tmcco
+    app.kubernetes.io/instance: simplest
     app.kubernetes.io/managed-by: tempo-operator
     app.kubernetes.io/name: tempo
 
@@ -260,7 +260,7 @@ spec:
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: tempo-tmcco-query-frontend
+  name: tempo-simplest-query-frontend
 spec:
   port:
     targetPort: oauth-proxy
@@ -268,25 +268,25 @@ spec:
     termination: reencrypt
   to:
     kind: Service
-    name: tempo-tmcco-query-frontend
+    name: tempo-simplest-query-frontend
 
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: tempo-tmcco
+  name: tempo-simplest
 
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: tempo-tmcco-query-frontend
+  name: tempo-simplest-query-frontend
 
 ---
 apiVersion: cloudcredential.openshift.io/v1
 kind: CredentialsRequest
 metadata:
-  name: tmcco
+  name: simplest
 spec:
   cloudTokenPath: /var/run/secrets/storage/serviceaccount/token
   providerSpec:
@@ -307,10 +307,10 @@ spec:
       effect: Allow
       (starts_with(resource, 'arn:aws:s3:::tempo-operator-e2e-') && !ends_with(resource, '/*')): true
   secretRef:
-    name: tmcco-managed-credentials
+    name: simplest-managed-credentials
     namespace: ($namespace)
   serviceAccountNames:
-  - tempo-tmcco
+  - tempo-simplest
 status:
   lastSyncGeneration: 1
   provisioned: true

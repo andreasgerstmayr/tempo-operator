@@ -16,13 +16,13 @@ if [ "$(az group exists --name $AZURE_RESOURCE_GROUP_NAME)" == "true" ]; then
 fi
 
 TEMPO_NAMESPACE="chainsaw-azurewif-mono"
-TEMPO_NAME="azurewifmn"
+TEMPO_NAME="simplest"
 OCP_CLUSTER_NAME=$(oc get infrastructure cluster -o json | jq -r .status.infrastructureName)
 OCP_RESOURCE_GROUP_NAME=$(oc get infrastructure cluster -o json | jq -r .status.platformStatus.azure.resourceGroupName)
 OCP_OIDC_RESOURCE_GROUP_NAME="$OCP_RESOURCE_GROUP_NAME-oidc"
 SUBSCRIPTION_ID="$(az account show | jq -r '.id')"
 TENANT_ID="$(az account show | jq -r '.tenantId')"
-IDENTITY_NAME="$OCP_CLUSTER_NAME-$TEMPO_NAME-azure-cloud-credentials"
+IDENTITY_NAME="$OCP_CLUSTER_NAME-$TEMPO_NAMESPACE-azure-cloud-credentials"
 TEMPO_SA_SUBJECT="system:serviceaccount:${TEMPO_NAMESPACE}:tempo-${TEMPO_NAME}"
 TEMPO_SA_QUERY_FRONTEND_SUBJECT="system:serviceaccount:${TEMPO_NAMESPACE}:tempo-${TEMPO_NAME}-query-frontend"
 CLUSTER_ISSUER=$(oc get authentication cluster -o json | jq -r .spec.serviceAccountIssuer)
