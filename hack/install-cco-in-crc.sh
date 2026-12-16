@@ -14,24 +14,25 @@
 #
 # Settings (not configurable):
 #   AWS region   us-east-2 (same as the e2e tests)
-#   OIDC bucket  $AWS_NAME_PREFIX-oidc (and the matching IAM OIDC provider)
+#   OIDC bucket  openshift-crc-sts-<first 8 chars of cluster ID>-oidc (and the matching IAM OIDC provider)
 #   Work dir     ./.cco-setup (ccoctl binary and its output)
 #
 # WARNING: unsupported workarounds, only for throwaway CRC instances. Enabling the CloudCredential
 # capability cannot be undone; use `crc delete && crc start` to get a clean cluster.
 set -euo pipefail
 
-declare -rx AWS_REGION=us-east-2
-declare -rx AWS_PAGER=""
-readonly CRC_SERVER=https://api.crc.testing:6443
-readonly AWS_NAME_PREFIX="grafana-tempo-operator-e2e-crc-sts-$(whoami)"
+export AWS_PAGER=""
+export AWS_REGION=us-east-2
+CRC_SERVER=https://api.crc.testing:6443
+CLUSTER_ID=$(oc get clusterversion version -o jsonpath='{.spec.clusterID}') || { echo "Failed to get OpenShift cluster ID"; exit 1; }
+AWS_NAME_PREFIX="openshift-crc-sts-${CLUSTER_ID:0:8}"
 # ccoctl names the S3 bucket "<name>-oidc" and the IAM OIDC provider after the bucket URL.
-readonly OIDC_NAME="${AWS_NAME_PREFIX}"
-readonly OIDC_BUCKET="${OIDC_NAME}-oidc"
-readonly OIDC_URL="https://${OIDC_BUCKET}.s3.${AWS_REGION}.amazonaws.com"
-readonly WORKDIR="$PWD/.cco-setup"
-readonly CCOCTL="$WORKDIR/ccoctl"
-readonly CCO_NS=openshift-cloud-credential-operator
+OIDC_NAME="${AWS_NAME_PREFIX}"
+OIDC_BUCKET="${OIDC_NAME}-oidc"
+OIDC_URL="https://${OIDC_BUCKET}.s3.${AWS_REGION}.amazonaws.com"
+WORKDIR="$PWD/.cco-setup"
+CCOCTL="$WORKDIR/ccoctl"
+CCO_NS=openshift-cloud-credential-operator
 
 log() { echo -e "\n==> $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
