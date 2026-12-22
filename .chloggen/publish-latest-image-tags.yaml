@@ -1,7 +1,7 @@
 change_type: enhancement
 component: operator
-note: Publish all container images (operator, bundle, catalog, must-gather, test-utils) with a `latest` tag
+note: Publish the must-gather and test-utils images with a `latest` tag
 issues: [1806]
 subtext: |
-  The bundle, catalog and must-gather images are now also tagged with `X.Y.Z` and `X.Y`, matching the operator image.
+  The must-gather image now uses the same tagging scheme as the operator image (`X.Y.Z`, `X.Y`, `vX.Y.Z`, `latest`).
   The `test-utils` image is no longer tagged with `main`, use `latest` instead.
